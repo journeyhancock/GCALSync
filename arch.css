@@ -1,0 +1,211 @@
+/* arch.css: shared Arch/i3 desktop skin for every page the Pi dashboard lists.
+   Galaxy wallpaper (bg.jpg beside this file), translucent grey "terminal" windows with a
+   user@host -> command title line, bold Consolas, thin grey scrollbars, and a phone layout locked to
+   the screen width (wide windows scroll sideways instead of widening the page).
+   A page opts in with <html class="arch arch-<page>"> (plus "public" on Funnel pages, which shows
+   guest@pitclassic instead of journ@rpi5) and <link rel="stylesheet" href="arch.css"> after its own
+   <style>. Its server must also serve arch.css and bg.jpg from the same folder.
+   Source of truth: Classic Pit/PiDashboard/arch.css (copied next to each service by sync-arch.sh). */
+
+html.arch{--a-panel:rgba(28,30,36,.75);--a-solid:#1c1e24;--a-border:rgba(255,255,255,.16);--a-text:#dfe3ea;
+  --a-muted:#9aa3b2;--a-accent:#56c8d8;--a-accent-text:#0c0e12;--a-dir:#8fb4ff;--a-user:#a6cc4a;
+  --a-up:#4fd07a;--a-down:#ff5f5f;--a-warn:#f0b43a;--a-field:rgba(0,0,0,.35);
+  --a-prompt:"journ@rpi5";--a-plen:10ch;background:#04060b!important;color-scheme:dark}
+html.arch.public{--a-prompt:"guest@pitclassic";--a-plen:16ch}
+html.arch body{background:transparent!important;color:var(--a-text)!important;font-weight:bold!important}
+html.arch body,html.arch body *:not(svg):not(svg *){font-family:Consolas,'Courier New',monospace!important}
+html.arch body *{font-weight:bold}
+html.arch body::before{content:'';position:fixed;inset:0;z-index:-1;background:#04060b url(bg.jpg) center/cover no-repeat}
+html.arch a{color:var(--a-accent)}
+html.arch ::selection{background:var(--a-accent);color:var(--a-accent-text)}
+
+/* ---- the window look (each page lists its own boxes here) ---- */
+html.arch .awin,
+html.arch-gcal .column,
+html.arch-sheet header,html.arch-sheet .tile,html.arch-sheet .panel,html.arch-sheet .err-box,
+html.arch-auction .status,html.arch-auction .next,html.arch-auction .stat,html.arch-auction .wrap,html.arch-auction .rules,
+html.arch-events main>section,
+html.arch-banpanel .card,html.arch-banpanel .sub,
+html.arch-pure header,html.arch-pure .tiles,html.arch-pure .chart,html.arch-pure .access,html.arch-pure .card,
+html.arch-claudemod .card,html.arch-claudemod .release,html.arch-claudemod .note,
+html.arch-denim .release,html.arch-denim .wrap>section{
+  background:var(--a-panel)!important;border:1px solid var(--a-border)!important;border-radius:0!important;
+  box-shadow:0 6px 24px rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);min-width:0}
+
+/* ---- title line: "user@host -> command" (the command comes from --a-cmd on the box) ----
+   Monospace font, so the user part is coloured with a hard gradient stop at its length. */
+html.arch .awt::before,
+html.arch-gcal .column::before,
+html.arch-sheet header::before,html.arch-sheet .panel::before,
+html.arch-auction .wrap::before,html.arch-auction .rules::before,
+html.arch-events main>section::before,
+html.arch-claudemod .card::before,html.arch-claudemod .release::before,
+html.arch-denim .release::before,html.arch-denim .wrap>section::before{
+  content:var(--a-prompt) " -> " var(--a-cmd,"");display:block;font-size:13px;margin:0 0 8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-text);
+  background:linear-gradient(90deg,var(--a-user) var(--a-plen),var(--a-text) var(--a-plen));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* ---- form controls and buttons ---- */
+html.arch input:not([type=checkbox]):not([type=radio]),html.arch select,html.arch textarea{background:var(--a-field)!important;
+  color:var(--a-text)!important;border:1px solid var(--a-border)!important;border-radius:2px!important}
+html.arch input:focus,html.arch select:focus,html.arch textarea:focus{outline:1px solid var(--a-accent)!important;border-color:var(--a-accent)!important}
+html.arch button{border-radius:2px!important}
+html.arch input[type=checkbox]{accent-color:var(--a-accent)}
+
+/* ---- tables ---- */
+html.arch th{color:var(--a-dir)!important;background:transparent!important}
+html.arch th,html.arch td{border-color:rgba(255,255,255,.1)!important}
+
+/* ---- Arch-style thin scrollbars ----
+   The Firefox fallback lives only inside @supports: Chrome/Edge ignore every ::-webkit-scrollbar rule
+   whenever scrollbar-width or scrollbar-color is set. !important beats any page's own scrollbar CSS. */
+html.arch ::-webkit-scrollbar{width:8px!important;height:8px!important;background:transparent!important}
+html.arch ::-webkit-scrollbar-track{background:rgba(0,0,0,.25)!important}
+html.arch ::-webkit-scrollbar-thumb{background:rgba(150,160,175,.55)!important;border:2px solid transparent!important;
+  background-clip:padding-box!important;border-radius:0!important;min-height:24px}
+html.arch ::-webkit-scrollbar-thumb:hover,html.arch ::-webkit-scrollbar-thumb:active{background:#56c8d8!important;background-clip:padding-box!important}
+html.arch ::-webkit-scrollbar-corner,html.arch ::-webkit-scrollbar-button{display:none!important}
+@supports not selector(::-webkit-scrollbar){html.arch *{scrollbar-width:thin;scrollbar-color:rgba(150,160,175,.55) rgba(0,0,0,.25)}}
+
+/* ---- phones: page never wider than the screen; windows scroll sideways ---- */
+@media (max-width:760px){
+  html.arch,html.arch body{max-width:100%;overflow-x:hidden}
+  html.arch .awin,
+  html.arch-gcal .column,html.arch-sheet .panel,html.arch-auction .wrap,html.arch-auction .rules,
+  html.arch-events main>section,html.arch-banpanel .card,html.arch-pure .chart,html.arch-pure .access,
+  html.arch-claudemod .card,html.arch-claudemod .release,html.arch-denim .release,html.arch-denim .wrap>section{
+    max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  html.arch td,html.arch th{white-space:nowrap}
+}
+
+/* ---- GCALSync (LAN :2727) ---- */
+html.arch-gcal body{padding:16px!important}
+html.arch-gcal .columns{gap:12px!important}
+html.arch-gcal .column{--a-cmd:"tail sync.log";padding:10px 14px 14px}
+html.arch-gcal h1,html.arch-gcal h2{color:var(--a-dir)!important}
+html.arch-gcal pre{border-top-color:var(--a-border)!important;background:rgba(0,0,0,.25);padding:10px!important;max-height:60vh;overflow:auto}
+@media (max-width:900px){html.arch-gcal .columns{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:760px){html.arch-gcal body{padding:8px!important}html.arch-gcal pre{white-space:pre!important;word-break:normal!important}}
+
+/* ---- Sheet Mirror / PackServerBot (LAN :2728) ---- */
+html.arch-sheet .wrap{max-width:1100px}
+html.arch-sheet header{--a-cmd:"sheet-mirror --status";padding:10px 14px;margin-bottom:10px!important}
+html.arch-sheet header::before{flex-basis:100%;margin:0}
+html.arch-sheet .sub{color:var(--a-muted)!important}
+html.arch-sheet .tile .label{color:var(--a-dir)!important}
+html.arch-sheet .tile .value{color:#fff}
+html.arch-sheet .pill{background:rgba(255,255,255,.06)!important;border-color:var(--a-border)!important;border-radius:2px!important}
+html.arch-sheet button{background:var(--a-accent)!important;color:var(--a-accent-text)!important}
+html.arch-sheet button.secondary{background:rgba(255,255,255,.06)!important;color:var(--a-text)!important;border-color:var(--a-border)!important}
+html.arch-sheet .panel{--a-cmd:"journalctl -fu sheet-mirror"}
+html.arch-sheet .panel::before{padding:8px 14px 0;margin:0}
+html.arch-sheet .panel h2{border-color:var(--a-border)!important;color:var(--a-dir)!important}
+html.arch-sheet #console{background:rgba(0,0,0,.35)!important}
+@media (max-width:760px){html.arch-sheet .wrap{padding:8px 8px 32px}html.arch-sheet #console{white-space:pre!important;word-break:normal!important}
+  html.arch-sheet .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* ---- Auction Log (LAN :2730) ---- */
+html.arch-auction .status,html.arch-auction .next{padding:8px 14px}
+html.arch-auction .stat span{color:var(--a-dir)!important}
+html.arch-auction .wrap{--a-cmd:"cat auctions.json"}
+html.arch-auction .wrap::before{padding:8px 12px 0;margin:0 0 4px}
+html.arch-auction .rules{--a-cmd:"cat rules.json"}
+html.arch-auction .rules::before{padding:8px 14px 0;margin:0}
+html.arch-auction tr.rec:hover td,html.arch-auction tr.rec:focus td{background:rgba(255,255,255,.07)!important}
+html.arch-auction tr.detail>td{background:rgba(0,0,0,.3)!important}
+html.arch-auction .botbar button{background:var(--a-accent)!important;color:var(--a-accent-text)!important;border-color:var(--a-accent)!important}
+@media (max-width:760px){html.arch-auction main{padding:12px 8px 32px}}
+
+/* ---- Pit Events (Funnel, public) ---- */
+html.arch-events main>section{--a-cmd:"cat events.json";padding:10px 14px 14px;margin-top:14px}
+html.arch-events section h2{margin-top:0!important;color:var(--a-dir)}
+html.arch-events table{background:transparent!important;border:0!important;width:100%}
+html.arch-events tr.day td{background:rgba(255,255,255,.07)!important}
+html.arch-events .item{background:rgba(0,0,0,.3)!important;border:1px solid var(--a-border)!important;border-radius:0!important}
+html.arch-events .pick summary,html.arch-events .seg{background:var(--a-panel)!important;border:1px solid var(--a-border)!important;border-radius:0!important}
+html.arch-events .seg button{background:transparent!important}
+html.arch-events .seg button.on{background:var(--a-accent)!important;color:var(--a-accent-text)!important}
+html.arch-events .seg button+button{border-left-color:var(--a-border)!important}
+html.arch-events .menu{background:var(--a-solid)!important;border:1px solid var(--a-border)!important;border-radius:0!important}
+html.arch-events .menu label:hover{background:rgba(255,255,255,.07)!important}
+html.arch-events .menu .bulk button{background:rgba(255,255,255,.06)!important;border-color:var(--a-border)!important}
+html.arch-events .menu .bulk{border-bottom-color:var(--a-border)!important}
+html.arch-events .tag{color:var(--a-accent)!important}
+@media (max-width:760px){html.arch-events main{padding:12px 8px 32px}}
+
+/* ---- Ban Panel (LAN :2740): each card's label becomes its prompt line ---- */
+html.arch-banpanel .sub{padding:8px 12px}
+html.arch-banpanel .label{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--a-text)!important}
+html.arch-banpanel .label::before{content:var(--a-prompt) " -> ";color:var(--a-user)}
+html.arch-banpanel button{background:rgba(255,255,255,.06)!important;border-color:var(--a-border)!important;color:var(--a-text)!important}
+html.arch-banpanel button:hover:not(:disabled){border-color:var(--a-accent)!important}
+html.arch-banpanel button.primary{background:var(--a-accent)!important;border-color:var(--a-accent)!important;color:var(--a-accent-text)!important}
+html.arch-banpanel button.danger{border-color:#6b2a2a!important}
+html.arch-banpanel button.danger:hover:not(:disabled){border-color:var(--a-down)!important;background:rgba(120,30,30,.45)!important}
+html.arch-banpanel pre,html.arch-banpanel .log textarea,html.arch-banpanel dialog code{background:rgba(0,0,0,.4)!important;border-color:var(--a-border)!important;border-radius:0!important}
+html.arch-banpanel dialog{background:var(--a-solid)!important;border-color:var(--a-border)!important;border-radius:0!important;color:var(--a-text)!important}
+html.arch-banpanel .job{border-top-color:var(--a-border)!important}
+@media (max-width:760px){html.arch-banpanel main{padding:10px 8px 40px}html.arch-banpanel pre{white-space:pre!important;word-break:normal!important}}
+
+/* ---- PureTracker public pure dashboard (splk.dev/puretracker, public) ---- */
+/* title lines are real markup here (<div class="wt"><span class="u">guest@pitclassic</span> -> <span class="cmd">..</span>) */
+html.arch-pure .wt{font-size:13px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--a-text)!important;flex-basis:100%;grid-column:1/-1}
+html.arch-pure .wt .u{color:var(--a-user)!important}
+html.arch-pure header{padding:10px 14px}
+html.arch-pure header .wt{margin:0}
+html.arch-pure h1{color:#fff}
+html.arch-pure .tiles{padding:10px 14px 14px;margin:16px 0!important}
+html.arch-pure .tiles .wt{margin:0}
+html.arch-pure .tile{background:rgba(255,255,255,.05)!important;border:1px solid #42454d!important;border-radius:0!important;padding:8px 12px!important}
+/* outlines exactly like the dashboard windows (some browsers drop the shared rule's border here otherwise) */
+html.arch-pure header,html.arch-pure .tiles,html.arch-pure .chart,html.arch-pure .access,html.arch-pure .card{border:1px solid #3d4048!important;outline:0}
+html.arch-pure .tile .k{color:var(--a-dir)!important}
+html.arch-pure .card{text-align:left!important}
+html.arch-pure .card .wt{margin:-12px 0 16px}
+html.arch-pure .seg{border-color:var(--a-border)!important;border-radius:0!important;background:var(--a-panel)}
+html.arch-pure .seg button{background:transparent!important}
+html.arch-pure .seg button[aria-pressed=true]{background:var(--a-accent)!important;color:var(--a-accent-text)!important}
+html.arch-pure .seg button+button{border-left-color:var(--a-border)!important}
+html.arch-pure #pick,html.arch-pure #player,html.arch-pure select{background:var(--a-panel)!important;border-radius:0!important}
+html.arch-pure .picker{background:var(--a-solid)!important;border-color:var(--a-border)!important;border-radius:0!important}
+html.arch-pure .picker li.hi{background:rgba(255,255,255,.08)!important}
+html.arch-pure .picker li.sel{color:var(--a-accent)!important}
+html.arch-pure .access li{border-top-color:var(--a-border)!important}
+html.arch-pure .addrow button{background:var(--a-accent)!important;color:var(--a-accent-text)!important}
+html.arch-pure .copy{border-color:var(--a-border)!important}
+html.arch-pure .tip{background:rgba(12,14,18,.94)!important;border-radius:0!important}
+html.arch-pure .btn{border-radius:2px!important;background:var(--a-accent)!important;color:var(--a-accent-text)!important}
+@media (max-width:760px){html.arch-pure main{padding:10px 8px 32px}html.arch-pure .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html.arch-pure .chart svg{min-width:480px}html.arch-pure #pick{min-width:0!important}}
+
+/* ---- ClaudeMod download page (splk.dev/claudemod) ---- */
+html.arch-claudemod body{padding-block:24px 48px!important}
+html.arch-claudemod main{max-width:760px!important}
+html.arch-claudemod .card{--a-cmd:"ls -l claudemod-dl/"}
+html.arch-claudemod .card::before,html.arch-claudemod .release::before{margin:0}
+html.arch-claudemod .release{--a-cmd:"cat CHANGELOG"}
+html.arch-claudemod .eyebrow,html.arch-claudemod dt,html.arch-claudemod .release h4{color:var(--a-dir)!important}
+html.arch-claudemod .release p,html.arch-claudemod .release h3 span{color:var(--a-muted)!important}
+html.arch-claudemod .btn{background:var(--a-accent)!important;color:var(--a-accent-text)!important;border-radius:2px!important}
+html.arch-claudemod .changelog>h2{color:#fff}
+
+/* ---- Denim Overlay download page (Funnel, public) ---- */
+html.arch-denim .wrap{gap:14px!important;max-width:900px!important}
+html.arch-denim .release{--a-cmd:"ls -l denim-dl/"}
+html.arch-denim .release::before{grid-column:1/-1;margin:0}
+html.arch-denim .wrap>section{--a-cmd:"cat README";padding:12px 18px 18px}
+html.arch-denim .wrap>section::before{margin:0}
+html.arch-denim h1{color:var(--a-accent)!important}
+html.arch-denim .eyebrow,html.arch-denim .group h3{color:var(--a-dir)!important}
+html.arch-denim .group{border-top-color:var(--a-accent)!important}
+html.arch-denim .btn{background:var(--a-accent)!important;color:var(--a-accent-text)!important;border-color:var(--a-accent)!important;border-radius:2px!important}
+html.arch-denim figure img,html.arch-denim .release>img{border-color:var(--a-border)!important}
+@media (max-width:760px){html.arch-denim .wrap{padding-block:12px 32px!important}}
+
+/* ---- pages with light-mode colour variables: force their dark values under the skin ---- */
+html.arch-sheet{--surface-0:transparent!important;--surface-1:transparent!important;--surface-2:rgba(255,255,255,.06)!important;
+  --border:rgba(255,255,255,.16)!important;--text-primary:#dfe3ea!important;--text-secondary:#c3c8d2!important;
+  --text-muted:#9aa3b2!important;--accent:#56c8d8!important;--console-bg:rgba(0,0,0,.35)!important;--console-fg:#d8dce4!important}
+html.arch-claudemod{--bg:transparent!important;--surface:transparent!important;--fg:#dfe3ea!important;--muted:#9aa3b2!important;
+  --line:rgba(255,255,255,.16)!important;--accent:#56c8d8!important;--accent-fg:#0c0e12!important;--warn:#f0b43a!important}

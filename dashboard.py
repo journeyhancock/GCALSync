@@ -5,6 +5,7 @@
 
 import html
 import logging
+import os
 import re
 import subprocess
 import threading
@@ -96,9 +97,10 @@ COLUMN = """<section class="column">
 
 
 PAGE = """<!doctype html>
-<html>
+<html class="arch arch-gcal">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="refresh" content="30">
 <title>GCALSync</title>
 <style>
@@ -116,6 +118,7 @@ PAGE = """<!doctype html>
   .columns {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }}
   .column {{ min-width: 0; }}
 </style>
+<link rel="stylesheet" href="arch.css">
 </head>
 <body>
 <div class="columns">
@@ -168,9 +171,35 @@ def render_page(stale_after: float) -> str:
     return PAGE.format(columns="".join(formatted_columns))
 
 
+# Arch skin assets (arch.css + bg.jpg, copied here by PiDashboard/sync-arch.sh), served from this file's folder.
+_ARCH_ASSETS = {"arch.css": "text/css; charset=utf-8", "bg.jpg": "image/jpeg"}
+
+
+def serve_arch_asset(handler, path):
+    """Send arch.css or bg.jpg when the request path ends in one of them; True if it did."""
+    name = path.split("?", 1)[0].rsplit("/", 1)[-1]
+    if name not in _ARCH_ASSETS:
+        return False
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), "rb") as f:
+            data = f.read()
+    except OSError:
+        return False
+    handler.send_response(200)
+    handler.send_header("Content-Type", _ARCH_ASSETS[name])
+    handler.send_header("Content-Length", str(len(data)))
+    handler.send_header("Cache-Control", "public, max-age=3600")
+    handler.end_headers()
+    if handler.command != "HEAD":
+        handler.wfile.write(data)
+    return True
+
+
 def make_handler(stale_after: float):
     class DashboardHandler(BaseHTTPRequestHandler):
         def do_GET(self):
+            if serve_arch_asset(self, self.path):
+                return
             body = render_page(stale_after).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
