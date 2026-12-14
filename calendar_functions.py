@@ -105,21 +105,21 @@ def reinit_expired_calendar_sync_token(service, cal: Calendar, sync_to: Calendar
                 if event_id in mapping: mapping.pop(event_id)
 
             new_event = {
-                "summary": event["summary"],
+                "summary": event.get("summary", ""),
                 "start": event["start"],
                 "end": event["end"],
                 "description": event.get("description", "")
             }
 
-            if skip_event(name, event["summary"]): 
-                logging.info(f"[{i + 1}/{len(events)}] Skipping {event["summary"]}")
+            if skip_event(name, event.get("summary", "")): 
+                logging.info(f"[{i + 1}/{len(events)}] Skipping {event.get("summary", "(No title)")}")
                 continue
 
             created_event = service.events().insert(
                 calendarId=sync_to.id,
                 body=new_event
             ).execute()
-            logging.info(f"[{i + 1}/{len(events)}] {event["summary"]} - {event["organizer"].get("displayName", "")}")
+            logging.info(f"[{i + 1}/{len(events)}] {event.get("summary", "(No title)")} - {event.get("organizer", {}).get("displayName", "")}")
 
             mapping[event["id"]] = created_event["id"]
 
@@ -190,21 +190,21 @@ def init_sync_events(service, sync_from: List[Calendar], sync_to: Calendar, name
     try:
         for i, event in enumerate(sync_from_events):
             new_event = {
-                "summary": event["summary"],
+                "summary": event.get("summary", ""),
                 "start": event["start"],
                 "end": event["end"],
                 "description": event.get("description", "")
             }
 
-            if skip_event(name, event["summary"]): 
-                logging.info(f"[{i + 1}/{len(sync_from_events)}] Skipping {event["summary"]}")
+            if skip_event(name, event.get("summary", "")): 
+                logging.info(f"[{i + 1}/{len(sync_from_events)}] Skipping {event.get("summary", "(No title)")}")
                 continue
 
             created_event = service.events().insert(
                 calendarId=sync_to.id,
                 body=new_event
             ).execute()
-            logging.info(f"[{i + 1}/{len(sync_from_events)}] {event["summary"]} - {event["organizer"].get("displayName", "")}")
+            logging.info(f"[{i + 1}/{len(sync_from_events)}] {event.get("summary", "(No title)")} - {event.get("organizer", {}).get("displayName", "")}")
 
             mapping[event["id"]] = created_event["id"]
 
@@ -238,12 +238,12 @@ def sync_events(service, sync_from: List[Calendar], sync_to: Calendar, name: str
                 sync_to_event_id = mapping[event_id]
 
                 if event["status"] == "cancelled":
-                    logger.info(f"[{i + 1}/{len(sync_from_events)}] {event["summary"]}: Sync From Event Deleted - Deleting Sync To Event", extra=CHANGE)
+                    logger.info(f"[{i + 1}/{len(sync_from_events)}] Sync From Event Deleted ({event_id}) - Deleting Sync To Event", extra=CHANGE)
                     
                     delete_event(service, sync_to, mapping[event_id])
                     if event_id in mapping: mapping.pop(event_id)
                 else:
-                    logger.info(f"[{i + 1}/{len(sync_from_events)}] {event["summary"]}: Sync From Event Edited - Updating Sync To Event", extra=CHANGE)
+                    logger.info(f"[{i + 1}/{len(sync_from_events)}] {event.get("summary", "(No title)")}: Sync From Event Edited - Updating Sync To Event", extra=CHANGE)
 
                     start = event.get("start")
                     if start is None: 
@@ -257,7 +257,7 @@ def sync_events(service, sync_from: List[Calendar], sync_to: Calendar, name: str
 
                     
                     updated_info = {
-                        "summary": event["summary"],
+                        "summary": event.get("summary", ""),
                         "start": patchable_time(start),
                         "end": patchable_time(end),
                         "description": event.get("description", "")
@@ -270,14 +270,14 @@ def sync_events(service, sync_from: List[Calendar], sync_to: Calendar, name: str
                             body=updated_info
                         ).execute()
                     except HttpError as http_error:
-                        logging.warning(f"[{i + 1}/{len(sync_from_events)}] {event["summary"]}: Failed to Update Sync To Event {http_error}")
+                        logging.warning(f"[{i + 1}/{len(sync_from_events)}] {event.get("summary", "(No title)")}: Failed to Update Sync To Event {http_error}")
                         update_failed = True
             else:
                 if event["status"] != "cancelled":
-                    logger.info(f"[{i + 1}/{len(sync_from_events)}] {event["summary"]}: Sync From Event Added - Creating Sync To Event", extra=CHANGE)
+                    logger.info(f"[{i + 1}/{len(sync_from_events)}] {event.get("summary", "(No title)")}: Sync From Event Added - Creating Sync To Event", extra=CHANGE)
 
                     new_event = {
-                        "summary": event["summary"],
+                        "summary": event.get("summary", ""),
                         "start": event["start"],
                         "end": event["end"],
                         "description": event.get("description", "")
@@ -559,14 +559,14 @@ def clear_sync_to_calendar(name: str, service, calendar: Calendar):
     logging.info(f"Clearing {len(events)} events")
     
     for i, event in enumerate(events):
-        if event["summary"] == "TODO": 
+        if event.get("summary") == "TODO": 
             logging.info(f"[{i + 1}/{len(events)}] Skipping TODO Event")
             continue
         service.events().delete(
             calendarId=calendar.id,
             eventId=event.get("id")
         ).execute()
-        logging.info(f"[{i + 1}/{len(events)}] {event["summary"]} - {event["organizer"].get("displayName", "")}")
+        logging.info(f"[{i + 1}/{len(events)}] {event.get("summary", "(No title)")} - {event.get("organizer", {}).get("displayName", "")}")
 
     logging.info("Finished clearing events")
 
@@ -581,12 +581,12 @@ def clear_todo_events(service, calendar: Calendar):
     
     events = get_events(service, calendar, "journey").events
     for i, event in enumerate(events):
-        if event["summary"] == "TODO": 
+        if event.get("summary") == "TODO": 
             service.events().delete(
                 calendarId=calendar.id,
                 eventId=event.get("id")
             ).execute()
-            logging.info(f"[{i + 1}/{len(events)}] {event["summary"]} - {event["organizer"].get("displayName", "")}")
+            logging.info(f"[{i + 1}/{len(events)}] {event.get("summary", "(No title)")} - {event.get("organizer", {}).get("displayName", "")}")
         else:
             logging.info(f"[{i + 1}/{len(events)}] Skipping non TODO event")
 
